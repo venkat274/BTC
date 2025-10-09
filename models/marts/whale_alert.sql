@@ -1,22 +1,24 @@
-With Whales as(select 
+WITH WHALES as (
+
+select
 output_address,
-sum(output_value) as total_output_value,
+sum(output_value) as total_sent,
 count(*) as tx_count
 
-from {{ ref('stg_btc_transactions') }} 
+from {{ ref('stg_btc_transactions')}}
 
 where output_value > 10
 
 group by output_address
-order by total_output_value desc
+--order by total_sent desc
 )
 
-select 
-W.output_address,
-W.total_output_value,
-W.tx_count,
- {{ convert_to_usd('W.total_output_value')}}as total_Sent_usd
+select
+w.output_address,
+w.total_sent,
+w.tx_count,
+{{ convert_to_usd('total_sent')}} as total_sent_usd
+from WHALES w
 
- from Whales W
+order by w.total_sent desc
 
-order by total_output_value desc
